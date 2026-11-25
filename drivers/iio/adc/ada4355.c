@@ -182,6 +182,8 @@ static void ada4355_fill_scale_tb(struct ada4355_state *st,
 
 static int ada4355_get_scale(struct ada4355_state *st, int *val, int *val2)
 {
+	guard(mutex)(&st->lock);
+
 	*val = st->scale_tb[st->scale_idx][0];
 	*val2 = st->scale_tb[st->scale_idx][1];
 
