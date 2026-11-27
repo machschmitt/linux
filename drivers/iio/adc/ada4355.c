@@ -129,7 +129,6 @@ struct ada4355_state {
 	struct spi_device *spi;
 	struct regmap *regmap;
 	struct clk *clk;
-	const struct iio_chan_spec *chan;
 	/* GSEL0 and GSEL1, in that order. */
 	struct gpio_descs *gsel;
 	/* Precomputed scale for each gain option, as {integer, nano} pairs. */
@@ -164,7 +163,8 @@ static int ada4355_debugfs_reg_access(struct iio_dev *indio_dev, unsigned int re
  * milliamps is sign reversed.
  */
 static void ada4355_fill_scale_tb(struct ada4355_state *st,
-				  struct ada4355_chip_info const *chip_info)
+				  struct ada4355_chip_info const *chip_info,
+				  const struct iio_chan_spec *chan)
 {
 	u64 numerator, denominator;
 	u32 rem;
@@ -172,7 +172,7 @@ static void ada4355_fill_scale_tb(struct ada4355_state *st,
 	st->scale_tb_size = chip_info->gain_options_size;
 	for (unsigned int i = 0; i < st->scale_tb_size; i++) {
 		numerator = (u64)ADA4355_ADC_SPAN_mV * NANO;
-		denominator = BIT_ULL(st->chan->scan_type.realbits) * chip_info->gain_options[i];
+		denominator = BIT_ULL(chan->scan_type.realbits) * chip_info->gain_options[i];
 		numerator = div64_u64(numerator, denominator);
 		st->scale_tb[i][0] = div_u64_rem(numerator, NANO, &rem);
 		st->scale_tb[i][1] = -(int)rem;
@@ -745,7 +745,6 @@ static int ada4355_probe(struct spi_device *spi)
 	indio_dev->channels = &ada4355_channel;
 	indio_dev->num_channels = 1;
 	indio_dev->info = &ada4355_iio_info;
-	st->chan = &ada4355_channel;
 
 	ret = devm_regulator_get_enable(dev, "vcc");
 	if (ret < 0)
@@ -756,7 +755,7 @@ static int ada4355_probe(struct spi_device *spi)
 	if (ret)
 		return ret;
 
-	ada4355_fill_scale_tb(st, chip_info);
+	ada4355_fill_scale_tb(st, chip_info, &ada4355_channel);
 
 	ret = ada4355_gain_setup(st);
 	if (ret)
