@@ -782,8 +782,7 @@ static int ada4355_probe(struct spi_device *spi)
 
 	ret = ada4355_interface_setup(st);
 	if (ret)
-		return dev_err_probe(dev, ret,
-				     "failed to setup the digital interface\n");
+		return dev_err_probe(dev, ret, "digital interface setup failed\n");
 
 	if (iio_backend_has_caps(st->back, IIO_BACKEND_CAP_CALIBRATION)) {
 		ret = ada4355_calibrate(st);
