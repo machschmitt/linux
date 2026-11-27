@@ -670,12 +670,8 @@ static int ada4355_setup(struct ada4355_state *st,
 	if (ret)
 		return ret;
 
-	ret = regmap_write(st->regmap, ADA4355_RESOLUTION_SAMPLE_RATE_REG,
-			   ADA4355_125_RATE);
-	if (ret)
-		return ret;
-
-	return 0;
+	return regmap_write(st->regmap, ADA4355_RESOLUTION_SAMPLE_RATE_REG,
+			    ADA4355_125_RATE);
 }
 
 static int ada4355_gain_setup(struct ada4355_state *st)
