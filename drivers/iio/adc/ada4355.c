@@ -443,7 +443,7 @@ static int ada4355_calibrate_lane(struct ada4355_state *st,
 static int ada4355_calibrate(struct ada4355_state *st)
 {
 	unsigned int lane;
-	int ret;
+	int ret, ret2;
 
 	/* all points invalid */
 	bitmap_fill(st->calib_map, st->calib_map_size);
@@ -468,8 +468,13 @@ static int ada4355_calibrate(struct ada4355_state *st)
 					     IIO_BACKEND_CALIB_SOURCE_DATA_LANE,
 					     lane,
 					     lane * ADA4355_MAX_TEST_POINTS);
-		if (ret)
+		if (ret) {
+			ret2 = ada4355_calibrate_stop(st);
+			if (ret2)
+				dev_err(&st->spi->dev, "calib stop error: %d\n", ret2);
+
 			return ret;
+		}
 	}
 
 	return ada4355_calibrate_stop(st);
