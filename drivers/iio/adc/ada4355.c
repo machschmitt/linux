@@ -650,7 +650,7 @@ static int ada4355_setup(struct ada4355_state *st,
 		return ret;
 
 	if (id != chip_info->id)
-		dev_warn(dev, "Mismatch CHIP_ID, got 0x%X, expected 0x%X\n",
+		dev_info(dev, "unknown chip ID, got 0x%X, expected 0x%X\n",
 			 id, chip_info->id);
 
 	ret = regmap_update_bits(st->regmap, ADA4355_SERIAL_OUT_DATA_CNTRL_REG,
