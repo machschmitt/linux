@@ -880,7 +880,7 @@ EXPORT_SYMBOL_NS_GPL(iio_backend_interface_data_align, "IIO_BACKEND");
  * configurable number of LVDS serial lanes and may also need to perform a data
  * frame calibration before capture can start. However, the backend channel
  * status interface doesn't provide which specific serial lane or data frame has
- * flaged errors when they occur. Instead, the backend may have an error mask
+ * flagged errors when they occur. Instead, the backend may have an error mask
  * setting to restrict which digital interface source may have errors reported
  * through iio_backend_chan_status(). This is useful for channels that are made
  * out of multiple physical data lanes so that each data lane can be calibrated
