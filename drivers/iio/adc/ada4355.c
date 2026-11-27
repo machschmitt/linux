@@ -597,8 +597,8 @@ static int ada4355_buffer_postdisable(struct iio_dev *indio_dev)
 }
 
 static const struct iio_buffer_setup_ops ada4355_backend_buffer_ops = {
-       .preenable = &ada4355_buffer_preenable,
-       .postdisable = &ada4355_buffer_postdisable,
+	.preenable = &ada4355_buffer_preenable,
+	.postdisable = &ada4355_buffer_postdisable,
 };
 
 static int ada4355_setup(struct ada4355_state *st,
