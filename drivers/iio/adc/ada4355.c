@@ -20,7 +20,6 @@
 #include <linux/device.h>
 #include <linux/err.h>
 #include <linux/gpio/consumer.h>
-#include <linux/kernel.h>
 #include <linux/minmax.h>
 #include <linux/module.h>
 #include <linux/mutex.h>
@@ -34,7 +33,6 @@
 
 #include <linux/iio/backend.h>
 #include <linux/iio/iio.h>
-#include <linux/iio/sysfs.h>
 
 #define ADA4355_CHIP_CONFIG_REG			0x00
 #define ADA4355_CHIP_ID_REG			0x01
