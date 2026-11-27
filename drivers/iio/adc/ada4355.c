@@ -399,7 +399,7 @@ static int ada4355_calibrate_lane(struct ada4355_state *st,
 				  unsigned int lane, unsigned int offset)
 {
 	struct device *dev = &st->spi->dev;
-	unsigned int point, val, cnt;
+	unsigned int val, cnt;
 	bool stat;
 	int ret;
 
@@ -407,7 +407,7 @@ static int ada4355_calibrate_lane(struct ada4355_state *st,
 	if (ret)
 		return ret;
 
-	for (point = 0; point < ADA4355_MAX_TEST_POINTS; point++) {
+	for (unsigned int point = 0; point < ADA4355_MAX_TEST_POINTS; point++) {
 		ret = iio_backend_iodelay_set(st->back, lane, point);
 		if (ret)
 			return ret;
@@ -441,7 +441,6 @@ static int ada4355_calibrate_lane(struct ada4355_state *st,
 
 static int ada4355_calibrate(struct ada4355_state *st)
 {
-	unsigned int lane;
 	int ret, ret2;
 
 	/* all points invalid */
@@ -462,7 +461,7 @@ static int ada4355_calibrate(struct ada4355_state *st)
 	if (ret)
 		return ret;
 
-	for (lane = 0; lane < ADA4355_MAX_DATA_LANES; lane++) {
+	for (unsigned int lane = 0; lane < ADA4355_MAX_DATA_LANES; lane++) {
 		ret = ada4355_calibrate_lane(st,
 					     IIO_BACKEND_CALIB_SOURCE_DATA_LANE,
 					     lane,
