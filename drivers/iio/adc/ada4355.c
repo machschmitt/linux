@@ -579,6 +579,25 @@ static const struct iio_info ada4355_iio_info = {
 	.debugfs_reg_access = ada4355_debugfs_reg_access,
 };
 
+static int ada4355_buffer_preenable(struct iio_dev *indio_dev)
+{
+	struct ada4355_state *st = iio_priv(indio_dev);
+
+	return iio_backend_chan_enable(st->back, 0);
+}
+
+static int ada4355_buffer_postdisable(struct iio_dev *indio_dev)
+{
+	struct ada4355_state *st = iio_priv(indio_dev);
+
+	return iio_backend_chan_disable(st->back, 0);
+}
+
+static const struct iio_buffer_setup_ops ada4355_backend_buffer_ops = {
+       .preenable = &ada4355_buffer_preenable,
+       .postdisable = &ada4355_buffer_postdisable,
+};
+
 static int ada4355_setup(struct ada4355_state *st,
 			 struct ada4355_chip_info const *chip_info)
 {
@@ -745,6 +764,7 @@ static int ada4355_probe(struct spi_device *spi)
 				     "failed to get IIO backend\n");
 
 	if (iio_backend_has_caps(st->back, IIO_BACKEND_CAP_BUFFER)) {
+		indio_dev->setup_ops = &ada4355_backend_buffer_ops;
 		ret = devm_iio_backend_request_buffer(dev, st->back, indio_dev);
 		if (ret)
 			return ret;
