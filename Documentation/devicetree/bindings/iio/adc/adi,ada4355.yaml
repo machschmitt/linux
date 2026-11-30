@@ -54,6 +54,9 @@ properties:
     description:
       GPIOs connected to the GSEL0 and GSEL1 pins, in that order, for
       transimpedance gain selection.
+    items:
+      - const: 0
+      - const: 1
     minItems: 2
     maxItems: 2
 
