@@ -48,6 +48,7 @@ properties:
 
   adi,vld-en-gpios:
     description: GPIO connected to the VLDEN pin for VLD output enable.
+    maxItems: 1
 
   adi,gsel-gpios:
     description:
