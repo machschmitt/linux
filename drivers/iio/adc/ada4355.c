@@ -758,6 +758,14 @@ static int ada4355_probe(struct spi_device *spi)
 	if (ret < 0)
 		return dev_err_probe(dev, ret, "failed to get vcc supply\n");
 
+	ret = devm_regulator_get_enable_optional(dev, "vea");
+	if (ret < 0 && ret != -ENODEV)
+		return dev_err_probe(dev, ret, "failed to enable vea supply\n");
+
+	ret = devm_regulator_get_enable_optional(dev, "ved");
+	if (ret < 0 && ret != -ENODEV)
+		return dev_err_probe(dev, ret, "failed to enable ved supply\n");
+
 	ret = ada4355_setup(st, chip_info);
 	if (ret)
 		return ret;
