@@ -908,11 +908,11 @@ static const struct axi_adc_info adi_axi_ada4355 = {
 
 /* Match table for of_platform binding */
 static const struct of_device_id adi_axi_adc_of_match[] = {
+	{ .compatible = "adi,axi-ada4355", .data = &adi_axi_ada4355 },
 	{ .compatible = "adi,axi-adc-10.0.a", .data = &adc_generic },
 	{ .compatible = "adi,axi-ad408x", .data = &adi_axi_ad408x },
 	{ .compatible = "adi,axi-ad485x", .data = &adi_axi_ad485x },
 	{ .compatible = "adi,axi-ad7606x", .data = &adc_ad7606 },
-	{ .compatible = "adi,axi-ada4355", .data = &adi_axi_ada4355 },
 	{ }
 };
 MODULE_DEVICE_TABLE(of, adi_axi_adc_of_match);
