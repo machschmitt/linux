@@ -553,6 +553,9 @@ static int ada4355_write_raw(struct iio_dev *indio_dev,
 
 	switch (mask) {
 	case IIO_CHAN_INFO_SAMP_FREQ:
+		if (val <= 0)
+			return -EINVAL;
+
 		r_clk = clk_round_rate(st->clk, val);
 		if (r_clk < 1 || r_clk > ADA4355_MAX_SAMP_RATE_SPS)
 			return -ERANGE;
