@@ -375,9 +375,7 @@ static int ada4355_calibrate_stop(struct ada4355_state *st)
 {
 	int ret;
 
-	ret = iio_backend_calibration_source_set(st->back,
-						 IIO_BACKEND_CALIB_SOURCE_NONE,
-						 0);
+	ret = iio_backend_calibration_source_set(st->back, IIO_BACKEND_CALIB_SOURCE_NONE, 0);
 	if (ret)
 		return ret;
 
