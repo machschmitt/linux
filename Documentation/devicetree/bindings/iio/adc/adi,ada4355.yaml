@@ -66,7 +66,7 @@ properties:
     description:
       The AXI ADC IP block connected to the D+/- and DCO+/- lines of the
       ADC. An example backend can be found at
-      http://analogdevicesinc.github.io/hdl/projects/pulsar_lvds/index.html.
+      https://analogdevicesinc.github.io/hdl/library/axi_ada4355/index.html.
     maxItems: 1
 
 required:
