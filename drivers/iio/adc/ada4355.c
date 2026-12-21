@@ -756,8 +756,7 @@ static int ada4355_probe(struct spi_device *spi)
 
 	ret = devm_regulator_get_enable(dev, "vcc");
 	if (ret < 0)
-		return dev_err_probe(dev, PTR_ERR(st->back),
-				     "failed to get vcc supply\n");
+		return dev_err_probe(dev, ret, "failed to get vcc supply\n");
 
 	ret = ada4355_setup(st, chip_info);
 	if (ret)
