@@ -505,9 +505,9 @@ static int axi_adc_ada4355_calibration_source_set(struct iio_backend *back,
 		val = ADI_AXI_ADC_LVDS_FRAME_ERROR;
 		break;
 	case IIO_BACKEND_CALIB_SOURCE_DATA_LANE:
-		if (BIT(lane) & ~ADI_AXI_ADC_LVDS_LANE_ERROR)
-			return -EINVAL;
 		val = BIT(lane);
+		if (val & ~ADI_AXI_ADC_LVDS_LANE_ERROR)
+			return -EINVAL;
 		break;
 	default:
 		return -EINVAL;
