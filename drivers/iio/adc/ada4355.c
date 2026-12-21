@@ -458,8 +458,13 @@ static int ada4355_calibrate(struct ada4355_state *st)
 	ret = ada4355_calibrate_lane(st, IIO_BACKEND_CALIB_SOURCE_FRAME,
 				     ADA4355_FRAME_LANE,
 				     ADA4355_MAX_DATA_LANES * ADA4355_MAX_TEST_POINTS);
-	if (ret)
+	if (ret) {
+		ret2 = ada4355_calibrate_stop(st);
+		if (ret2)
+			dev_err(&st->spi->dev, "calib stop error: %d\n", ret2);
+
 		return ret;
+	}
 
 	for (unsigned int lane = 0; lane < ADA4355_MAX_DATA_LANES; lane++) {
 		ret = ada4355_calibrate_lane(st,
