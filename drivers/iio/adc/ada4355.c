@@ -192,22 +192,19 @@ static int ada4355_get_scale(struct ada4355_state *st, int *val, int *val2)
 
 static int ada4355_set_scale(struct ada4355_state *st, int val, int val2)
 {
-	unsigned long gsel;
 	int ret;
 
 	guard(mutex)(&st->lock);
 
-	for (unsigned int i = 0; i < st->scale_tb_size; i++) {
-		if (st->scale_tb[i][0] != val || st->scale_tb[i][1] != val2)
+	for (unsigned long gsel = 0; gsel < st->scale_tb_size; gsel++) {
+		if (st->scale_tb[gsel][0] != val || st->scale_tb[gsel][1] != val2)
 			continue;
-
-		gsel = i;
 
 		ret = gpiod_multi_set_value_cansleep(st->gsel, &gsel);
 		if (ret)
 			return ret;
 
-		st->scale_idx = i;
+		st->scale_idx = gsel;
 		return 0;
 	}
 
