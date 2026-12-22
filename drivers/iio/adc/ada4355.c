@@ -99,6 +99,7 @@
 
 #define ADA4355_NUM_GSEL_GPIOS			2
 
+/* Transimpedance (Tz) gain options */
 enum ada4355_tz_options {
 	ADA4355_TZ0,
 	ADA4355_TZ1,
