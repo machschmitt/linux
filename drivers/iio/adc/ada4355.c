@@ -311,7 +311,9 @@ static unsigned int ada4355_find_optimal_point(const unsigned long *calib_map,
 					       unsigned int nbits,
 					       unsigned int *val)
 {
-	unsigned int bit = start, end, start_cnt, cnt = 0;
+	unsigned int end, start_cnt;
+	unsigned int bit = start;
+	unsigned int cnt = 0;
 
 	for_each_clear_bitrange_from(bit, end, calib_map, nbits + start) {
 		if (end - bit > cnt) {
