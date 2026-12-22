@@ -629,7 +629,7 @@ static int ada4355_setup(struct ada4355_state *st,
 		return ret;
 
 	/* See ADC SPI START-UP SEQUENCE */
-	const struct regmap_sequence spi_startup[] = {
+	const struct reg_sequence spi_startup[] = {
 		REG_SEQ0(ADA4355_CHIP_CONFIG_REG, 0x00),
 		REG_SEQ0(ADA4355_DEVICE_INDEX_REG, 0x02),
 		REG_SEQ0(ADA4355_SERIAL_CHANNEL_STATUS_REG, 0x03),
