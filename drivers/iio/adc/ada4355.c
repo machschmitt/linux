@@ -635,19 +635,15 @@ static int ada4355_setup(struct ada4355_state *st,
 	if (ret)
 		return ret;
 
-	ret = regmap_write(st->regmap, ADA4355_CHIP_CONFIG_REG, 0x00);
-	if (ret)
-		return ret;
+	/* See ADC SPI START-UP SEQUENCE */
+	const struct regmap_sequence spi_startup[] = {
+		REG_SEQ0(ADA4355_CHIP_CONFIG_REG, 0x00),
+		REG_SEQ0(ADA4355_DEVICE_INDEX_REG, 0x02),
+		REG_SEQ0(ADA4355_SERIAL_CHANNEL_STATUS_REG, 0x03),
+		REG_SEQ0(ADA4355_DEVICE_INDEX_REG, 0x31),
+	};
 
-	ret = regmap_write(st->regmap, ADA4355_DEVICE_INDEX_REG, 0x02);
-	if (ret)
-		return ret;
-
-	ret = regmap_write(st->regmap, ADA4355_SERIAL_CHANNEL_STATUS_REG, 0x03);
-	if (ret)
-		return ret;
-
-	ret = regmap_write(st->regmap, ADA4355_DEVICE_INDEX_REG, 0x31);
+	ret = regmap_multireg_write(st->regmap, spi_startup, ARRAY_SIZE(spi_startup));
 	if (ret)
 		return ret;
 
