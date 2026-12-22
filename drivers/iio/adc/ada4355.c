@@ -60,6 +60,8 @@
 #define ADA4355_USER_PATT1_MSB_REG		0x1A
 #define ADA4355_USER_PATT2_LSB_REG		0x1B
 #define ADA4355_USER_PATT2_MSB_REG		0x1C
+#define ADA4355_USER_PATT_LSB_MASK		GENMASK(7, 0)
+#define ADA4355_USER_PATT_MSB_MASK		GENMASK(15, 8)
 #define ADA4355_SERIAL_OUT_DATA_CNTRL_REG	0x21
 #define ADA4355_SERIAL_OUT_LANE_MODE_MASK	GENMASK(6, 4)
 #define ADA4355_DDR_ONE_LANE_WORDWISE		0x4
@@ -349,22 +351,22 @@ static int ada4355_calibrate_prepare(struct ada4355_state *st)
 		return ret;
 
 	ret = regmap_write(st->regmap, ADA4355_USER_PATT1_MSB_REG,
-			   ADA4355_CALIB_PATTERN >> 8);
+			   FIELD_GET(ADA4355_USER_PATT_MSB_MASK, ADA4355_CALIB_PATTERN));
 	if (ret)
 		return ret;
 
 	ret = regmap_write(st->regmap, ADA4355_USER_PATT1_LSB_REG,
-			   ADA4355_CALIB_PATTERN & 0xFF);
+			   FIELD_GET(ADA4355_USER_PATT_LSB_MASK, ADA4355_CALIB_PATTERN));
 	if (ret)
 		return ret;
 
 	ret = regmap_write(st->regmap, ADA4355_USER_PATT2_MSB_REG,
-			   ADA4355_CALIB_PATTERN >> 8);
+			   FIELD_GET(ADA4355_USER_PATT_MSB_MASK, ADA4355_CALIB_PATTERN));
 	if (ret)
 		return ret;
 
 	ret = regmap_write(st->regmap, ADA4355_USER_PATT2_LSB_REG,
-			   ADA4355_CALIB_PATTERN & 0xFF);
+			   FIELD_GET(ADA4355_USER_PATT_LSB_MASK, ADA4355_CALIB_PATTERN));
 	if (ret)
 		return ret;
 
