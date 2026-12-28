@@ -605,7 +605,7 @@ static int ada4355_setup(struct ada4355_state *st,
 {
 	struct device *dev = &st->spi->dev;
 	struct gpio_desc *gpio_vld_en;
-	struct gpio_desc *gpio_lfp;
+	struct gpio_desc *gpio_fsel;
 	unsigned int id;
 	int ret;
 
@@ -619,10 +619,10 @@ static int ada4355_setup(struct ada4355_state *st,
 		fsleep(1000);
 	}
 
-	gpio_lfp = devm_gpiod_get(dev, "adi,lfp", GPIOD_OUT_LOW);
-	if (IS_ERR(gpio_lfp))
-		return dev_err_probe(dev, PTR_ERR(gpio_lfp),
-				     "Failed to find adi,lfp-gpios\n");
+	gpio_fsel = devm_gpiod_get(dev, "adi,fsel", GPIOD_OUT_LOW);
+	if (IS_ERR(gpio_fsel))
+		return dev_err_probe(dev, PTR_ERR(gpio_fsel),
+				     "Failed to find adi,fsel-gpios\n");
 
 	ret = ada4355_digital_reset(st);
 	if (ret)
