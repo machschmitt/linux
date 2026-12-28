@@ -245,8 +245,7 @@ static int ada4355_read_raw(struct iio_dev *indio_dev,
 
 static int ada4355_read_avail(struct iio_dev *indio_dev,
 			      struct iio_chan_spec const *chan,
-			      const int **vals, int *type, int *length,
-			      long mask)
+			      const int **vals, int *type, int *length, long mask)
 {
 	struct ada4355_state *st = iio_priv(indio_dev);
 
@@ -404,16 +403,14 @@ static int ada4355_calibrate_lane(struct ada4355_state *st,
 			return ret;
 
 		if (stat) {
-			dev_dbg(dev, "Invalid point(%u) for lane %u\n", point,
-				lane);
+			dev_dbg(dev, "Invalid point(%u) for lane %u\n", point, lane);
 			continue;
 		}
 
 		__clear_bit(offset + point, st->calib_map);
 	}
 
-	cnt = ada4355_find_optimal_point(st->calib_map, offset, ADA4355_MAX_TEST_POINTS,
-					 &val);
+	cnt = ada4355_find_optimal_point(st->calib_map, offset, ADA4355_MAX_TEST_POINTS, &val);
 	if (!cnt) {
 		dev_err(dev, "No valid delay found for lane %u\n", lane);
 		return -EIO;
@@ -442,8 +439,7 @@ static int ada4355_calibrate(struct ada4355_state *st)
 	 * only reports meaningful per-lane errors once the word boundary is
 	 * known.
 	 */
-	ret = ada4355_calibrate_lane(st, IIO_BACKEND_CALIB_SOURCE_FRAME,
-				     ADA4355_FRAME_LANE,
+	ret = ada4355_calibrate_lane(st, IIO_BACKEND_CALIB_SOURCE_FRAME, ADA4355_FRAME_LANE,
 				     ADA4355_MAX_DATA_LANES * ADA4355_MAX_TEST_POINTS);
 	if (ret) {
 		ret2 = ada4355_calibrate_stop(st);
@@ -454,10 +450,8 @@ static int ada4355_calibrate(struct ada4355_state *st)
 	}
 
 	for (unsigned int lane = 0; lane < ADA4355_MAX_DATA_LANES; lane++) {
-		ret = ada4355_calibrate_lane(st,
-					     IIO_BACKEND_CALIB_SOURCE_DATA_LANE,
-					     lane,
-					     lane * ADA4355_MAX_TEST_POINTS);
+		ret = ada4355_calibrate_lane(st, IIO_BACKEND_CALIB_SOURCE_DATA_LANE,
+					     lane, lane * ADA4355_MAX_TEST_POINTS);
 		if (ret) {
 			ret2 = ada4355_calibrate_stop(st);
 			if (ret2)
@@ -556,8 +550,7 @@ static int ada4355_write_raw(struct iio_dev *indio_dev,
 }
 
 static int ada4355_write_raw_get_fmt(struct iio_dev *indio_dev,
-				     struct iio_chan_spec const *chan,
-				     long mask)
+				     struct iio_chan_spec const *chan, long mask)
 {
 	switch (mask) {
 	case IIO_CHAN_INFO_SCALE:
@@ -695,8 +688,7 @@ static int ada4355_interface_setup(struct ada4355_state *st)
 	if (ret)
 		return ret;
 
-	return iio_backend_interface_data_align(st->back,
-						ADA4355_SYNC_TIMEOUT_US);
+	return iio_backend_interface_data_align(st->back, ADA4355_SYNC_TIMEOUT_US);
 }
 
 static int ada4355_probe(struct spi_device *spi)
