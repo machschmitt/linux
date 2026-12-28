@@ -34,22 +34,22 @@
 
 #define ADA4355_CHIP_CONFIG_REG			0x00
 #define ADA4355_CHIP_ID_REG			0x01
-#define ADA4355_CHIP_ID				0x8B
+#define   ADA4355_CHIP_ID			0x8B
 
 #define ADA4355_DEVICE_INDEX_REG		0x05
 #define ADA4355_TRANSFER_REG			0xFF
-#define ADA4355_TRANSFER_OVERRIDE		BIT(0)
+#define   ADA4355_TRANSFER_OVERRIDE		BIT(0)
 
 #define ADA4355_POWER_MODES_REG			0x08
-#define ADA4355_PW_MODE_DIGITAL_RESET		GENMASK(1, 0)
+#define   ADA4355_PW_MODE_DIGITAL_RESET		GENMASK(1, 0)
 
 #define ADA4355_TEST_MODE_REG			0x0D
-#define ADA4355_TEST_MODE_MASK			GENMASK(3, 0)
+#define   ADA4355_TEST_MODE_MASK		GENMASK(3, 0)
 /* Reset the pattern generator whenever a test mode is selected. */
-#define ADA4355_TEST_MODE_RESET_PN		BIT(6)
-#define ADA4355_TEST_MODE_OFF			0x0
-#define ADA4355_TEST_MODE_ALT_CHECKERBOARD	0x4
-#define ADA4355_TEST_MODE_USER			0x8
+#define   ADA4355_TEST_MODE_RESET_PN		BIT(6)
+#define   ADA4355_TEST_MODE_OFF			0x0
+#define   ADA4355_TEST_MODE_ALT_CHECKERBOARD	0x4
+#define   ADA4355_TEST_MODE_USER		0x8
 
 #define ADA4355_OUTPUT_MODE_REG			0x14
 #define ADA4355_OUTPUT_MODE_TWOSCOMP		BIT(0)
@@ -65,7 +65,7 @@
 
 #define ADA4355_SERIAL_CHANNEL_STATUS_REG	0x22
 #define ADA4355_RESOLUTION_SAMPLE_RATE_REG	0x100
-#define ADA4355_125_RATE			0x06
+#define   ADA4355_125MSPS			0x06
 
 /*
  * Pattern the digital interface is calibrated against. The pattern match
@@ -662,7 +662,7 @@ static int ada4355_setup(struct ada4355_state *st,
 		return ret;
 
 	return regmap_write(st->regmap, ADA4355_RESOLUTION_SAMPLE_RATE_REG,
-			    ADA4355_125_RATE);
+			    ADA4355_125MSPS);
 }
 
 static int ada4355_gain_setup(struct ada4355_state *st)
