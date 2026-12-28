@@ -60,8 +60,6 @@
 #define ADA4355_USER_PATT1_MSB_REG		0x1A
 #define ADA4355_USER_PATT2_LSB_REG		0x1B
 #define ADA4355_USER_PATT2_MSB_REG		0x1C
-#define ADA4355_USER_PATT_LSB_MASK		GENMASK(7, 0)
-#define ADA4355_USER_PATT_MSB_MASK		GENMASK(15, 8)
 #define ADA4355_SERIAL_OUT_DATA_CNTRL_REG	0x21
 #define ADA4355_SERIAL_OUT_LANE_MODE_MASK	GENMASK(6, 4)
 #define ADA4355_DDR_ONE_LANE_WORDWISE		0x4
@@ -332,7 +330,6 @@ static unsigned int ada4355_find_optimal_point(const unsigned long *calib_map,
 
 static int ada4355_calibrate_prepare(struct ada4355_state *st)
 {
-	unsigned int reg_vals[ADA4355_USER_PATT2_MSB_REG - ADA4355_USER_PATT1_LSB_REG];
 	struct iio_backend_data_fmt data = {
 		.enable = false,
 	};
@@ -351,13 +348,14 @@ static int ada4355_calibrate_prepare(struct ada4355_state *st)
 	if (ret)
 		return ret;
 
-	reg_vals[0] = FIELD_GET(ADA4355_USER_PATT_LSB_MASK, ADA4355_CALIB_PATTERN);
-	reg_vals[1] = FIELD_GET(ADA4355_USER_PATT_MSB_MASK, ADA4355_CALIB_PATTERN);
-	reg_vals[2] = FIELD_GET(ADA4355_USER_PATT_LSB_MASK, ADA4355_CALIB_PATTERN);
-	reg_vals[3] = FIELD_GET(ADA4355_USER_PATT_MSB_MASK, ADA4355_CALIB_PATTERN);
+	const struct reg_sequence calib_seq[] = {
+		REG_SEQ0(ADA4355_USER_PATT1_MSB_REG, ADA4355_CALIB_PATTERN >> 8),
+		REG_SEQ0(ADA4355_USER_PATT1_LSB_REG, ADA4355_CALIB_PATTERN & 0xFF),
+		REG_SEQ0(ADA4355_USER_PATT2_MSB_REG, ADA4355_CALIB_PATTERN >> 8),
+		REG_SEQ0(ADA4355_USER_PATT2_LSB_REG, ADA4355_CALIB_PATTERN & 0xFF),
+	};
 
-	ret = regmap_bulk_write(st->regmap, ADA4355_USER_PATT1_LSB_REG, reg_vals,
-				ARRAY_SIZE(reg_vals));
+	ret = regmap_multi_reg_write(st->regmap, calib_seq, ARRAY_SIZE(calib_seq));
 	if (ret)
 		return ret;
 
