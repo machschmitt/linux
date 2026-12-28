@@ -765,8 +765,7 @@ static int ada4355_probe(struct spi_device *spi)
 
 	st->back = devm_iio_backend_get(dev, NULL);
 	if (IS_ERR(st->back))
-		return dev_err_probe(dev, PTR_ERR(st->back),
-				     "failed to get IIO backend\n");
+		return dev_err_probe(dev, PTR_ERR(st->back), "failed to get IIO backend\n");
 
 	if (iio_backend_has_caps(st->back, IIO_BACKEND_CAP_BUFFER)) {
 		indio_dev->setup_ops = &ada4355_backend_buffer_ops;
