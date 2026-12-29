@@ -123,6 +123,8 @@ struct ada4355_state {
 	struct spi_device *spi;
 	struct regmap *regmap;
 	struct clk *clk;
+	/* Protect against concurrent accesses to the device and data content */
+	struct mutex lock;
 	/* GSEL0 and GSEL1, in that order. */
 	struct gpio_descs *gsel;
 	/* Precomputed scale for each gain option, as {integer, nano} pairs. */
@@ -131,8 +133,6 @@ struct ada4355_state {
 	unsigned int scale_idx;
 	DECLARE_BITMAP(calib_map, ADA4355_MAX_CALIB_MAP_SIZE);
 	unsigned int calib_map_size;
-	/* Protect against concurrent accesses to the device and data content */
-	struct mutex lock;
 };
 
 static const struct regmap_config ada4355_regmap_config = {
