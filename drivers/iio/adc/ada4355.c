@@ -327,24 +327,7 @@ static unsigned int ada4355_find_optimal_point(const unsigned long *calib_map,
 
 static int ada4355_calibrate_prepare(struct ada4355_state *st)
 {
-	struct iio_backend_data_fmt data = {
-		.enable = false,
-	};
 	int ret;
-
-	/*
-	 * The channel spec already accounts for the 14-bit sample being left
-	 * aligned in a 16-bit word, so the backend format conversion stays off
-	 * both during and after the calibration.
-	 */
-	ret = iio_backend_data_format_set(st->back, 0, &data);
-	if (ret)
-		return ret;
-
-	ret = ada4355_testmode_set(st, ADA4355_TEST_MODE_USER);
-	if (ret)
-		return ret;
-
 	const struct reg_sequence calib_seq[] = {
 		REG_SEQ0(ADA4355_USER_PATT1_MSB_REG, ADA4355_CALIB_PATTERN >> 8),
 		REG_SEQ0(ADA4355_USER_PATT1_LSB_REG, ADA4355_CALIB_PATTERN & 0xFF),
@@ -356,22 +339,31 @@ static int ada4355_calibrate_prepare(struct ada4355_state *st)
 	if (ret)
 		return ret;
 
-	return iio_backend_chan_enable(st->back, 0);
+	return ada4355_testmode_set(st, ADA4355_TEST_MODE_USER);
 }
 
-static int ada4355_calibrate_stop(struct ada4355_state *st)
+static int ada4355_calibrate_unprepare(struct ada4355_state *st)
+{
+	return ada4355_testmode_set(st, ADA4355_TEST_MODE_OFF);
+}
+
+static int ada4355_calibrate_stop_unprepare(struct ada4355_state *st)
 {
 	int ret;
 
+	/*
+	 * Proceed even on error, so backend channel disable is not skiped and
+	 * device output is not left on test mode.
+	 */
 	ret = iio_backend_calibration_source_set(st->back, IIO_BACKEND_CALIB_SOURCE_NONE, 0);
 	if (ret)
-		return ret;
+		dev_err(&st->spi->dev, "calib source set error: %d\n", ret);
 
 	ret = iio_backend_chan_disable(st->back, 0);
 	if (ret)
-		return ret;
+		dev_err(&st->spi->dev, "backend chan disable error: %d\n", ret);
 
-	return ada4355_testmode_set(st, ADA4355_TEST_MODE_OFF);
+	return ada4355_calibrate_unprepare(st);
 }
 
 /*
@@ -434,6 +426,15 @@ static int ada4355_calibrate(struct ada4355_state *st)
 	if (ret)
 		return ret;
 
+	ret = iio_backend_chan_enable(st->back, 0);
+	if (ret) {
+		ret2 = ada4355_calibrate_unprepare(st);
+		if (ret2)
+			dev_err(&st->spi->dev, "calib unprep error: %d\n", ret2);
+
+		return ret;
+	}
+
 	/*
 	 * The frame signal has to be aligned first: the pattern match block
 	 * only reports meaningful per-lane errors once the word boundary is
@@ -442,7 +443,7 @@ static int ada4355_calibrate(struct ada4355_state *st)
 	ret = ada4355_calibrate_lane(st, IIO_BACKEND_CALIB_SOURCE_FRAME, ADA4355_FRAME_LANE,
 				     ADA4355_MAX_DATA_LANES * ADA4355_MAX_TEST_POINTS);
 	if (ret) {
-		ret2 = ada4355_calibrate_stop(st);
+		ret2 = ada4355_calibrate_stop_unprepare(st);
 		if (ret2)
 			dev_err(&st->spi->dev, "calib stop error: %d\n", ret2);
 
@@ -453,7 +454,7 @@ static int ada4355_calibrate(struct ada4355_state *st)
 		ret = ada4355_calibrate_lane(st, IIO_BACKEND_CALIB_SOURCE_DATA_LANE,
 					     lane, lane * ADA4355_MAX_TEST_POINTS);
 		if (ret) {
-			ret2 = ada4355_calibrate_stop(st);
+			ret2 = ada4355_calibrate_stop_unprepare(st);
 			if (ret2)
 				dev_err(&st->spi->dev, "calib stop error: %d\n", ret2);
 
@@ -461,7 +462,7 @@ static int ada4355_calibrate(struct ada4355_state *st)
 		}
 	}
 
-	return ada4355_calibrate_stop(st);
+	return ada4355_calibrate_stop_unprepare(st);
 }
 
 /*
@@ -773,6 +774,19 @@ static int ada4355_probe(struct spi_device *spi)
 		return dev_err_probe(dev, ret, "digital interface setup failed\n");
 
 	if (iio_backend_has_caps(st->back, IIO_BACKEND_CAP_CALIBRATION)) {
+		struct iio_backend_data_fmt data = {
+			.enable = false,
+		};
+
+		/*
+		 * The channel spec already accounts for the 14-bit sample being
+		 * left aligned in a 16-bit word, so the backend format
+		 * conversion stays off both during and after the calibration.
+		 */
+		ret = iio_backend_data_format_set(st->back, 0, &data);
+		if (ret)
+			return ret;
+
 		ret = ada4355_calibrate(st);
 		if (ret)
 			return ret;
