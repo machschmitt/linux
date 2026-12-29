@@ -492,13 +492,7 @@ static int ada4355_digital_reset(struct ada4355_state *st)
 
 static int ada4355_update_clock(struct ada4355_state *st, long r_clk)
 {
-	unsigned long sample_rate;
 	int ret;
-
-	/* Avoid unnecessary calibration if the clock won't change. */
-	sample_rate = clk_get_rate(st->clk);
-	if (sample_rate == r_clk)
-		return 0;
 
 	guard(mutex)(&st->lock);
 
