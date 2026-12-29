@@ -18,14 +18,9 @@
 #include <linux/delay.h>
 #include <linux/err.h>
 #include <linux/gpio/consumer.h>
-#include <linux/minmax.h>
-#include <linux/module.h>
 #include <linux/mutex.h>
-#include <linux/property.h>
 #include <linux/regmap.h>
 #include <linux/regulator/consumer.h>
-#include <linux/seq_file.h>
-#include <linux/slab.h>
 #include <linux/spi/spi.h>
 #include <linux/units.h>
 
