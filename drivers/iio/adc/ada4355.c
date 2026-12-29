@@ -352,7 +352,7 @@ static int ada4355_calibrate_stop_unprepare(struct ada4355_state *st)
 	int ret;
 
 	/*
-	 * Proceed even on error, so backend channel disable is not skiped and
+	 * Proceed even on error, so backend channel disable is not skkiped and
 	 * device output is not left on test mode.
 	 */
 	ret = iio_backend_calibration_source_set(st->back, IIO_BACKEND_CALIB_SOURCE_NONE, 0);
