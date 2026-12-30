@@ -33,7 +33,6 @@ struct ad9740_chip_info {
 
 struct ad9740_state {
 	struct iio_backend *back;
-	struct gpio_desc *reset_gpio;
 	const struct ad9740_chip_info *chip_info;
 	bool twos_complement;
 	struct mutex lock; /* Serializes data stream enable and disable. */
@@ -269,18 +268,6 @@ static int ad9740_probe(struct platform_device *pdev)
 	ret = devm_iio_backend_enable(dev, st->back);
 	if (ret)
 		return dev_err_probe(dev, ret, "Failed to enable backend\n");
-
-	st->reset_gpio = devm_gpiod_get_optional(dev, "reset", GPIOD_OUT_HIGH);
-	if (IS_ERR(st->reset_gpio))
-		return dev_err_probe(dev, PTR_ERR(st->reset_gpio),
-				     "Failed to get reset GPIO\n");
-
-	if (st->reset_gpio) {
-		gpiod_set_value_cansleep(st->reset_gpio, 1);
-		fsleep(10000);
-		gpiod_set_value_cansleep(st->reset_gpio, 0);
-		fsleep(10000);
-	}
 
 	channels = devm_kmemdup(dev, st->chip_info->channels,
 				array_size(st->chip_info->num_channels,
