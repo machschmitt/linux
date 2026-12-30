@@ -40,9 +40,6 @@ properties:
   io-backends:
     maxItems: 1
 
-  reset-gpios:
-    maxItems: 1
-
   adi,twos-complement:
     description:
       Configure the backend to feed the device with two's complement data
@@ -76,7 +73,6 @@ examples:
             compatible = "adi,ad9740";
             reg = <0>;
             io-backends = <&axi_dac>;
-            reset-gpios = <&gpio0 92 GPIO_ACTIVE_LOW>;
         };
     };
 ...
