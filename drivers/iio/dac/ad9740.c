@@ -3,7 +3,7 @@
  * Analog Devices AD9740/AD9742/AD9744/AD9748
  * 8/10/12/14-Bit, 210 MSPS Digital-to-Analog Converters
  *
- * Copyright 2025 Analog Devices Inc.
+ * Copyright 2027 Analog Devices Inc.
  */
 
 #include <linux/cleanup.h>
@@ -337,7 +337,7 @@ static struct platform_driver ad9740_driver = {
 };
 module_platform_driver(ad9740_driver);
 
-MODULE_AUTHOR("Analog Devices Inc.");
+MODULE_AUTHOR("Marcelo Schmitt <marcelo.schmitt@analog.com>");
 MODULE_DESCRIPTION("Analog Devices AD9740/AD9742/AD9744/AD9748 DAC driver");
 MODULE_LICENSE("GPL");
 MODULE_IMPORT_NS(IIO_BACKEND);
