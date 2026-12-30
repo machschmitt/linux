@@ -45,24 +45,6 @@ static const char * const ad9740_data_sources[] = {
 	[IIO_BACKEND_INTERNAL_RAMP_16BIT] = "ramp",
 };
 
-static int ad9740_buffer_postenable(struct iio_dev *indio_dev)
-{
-	struct ad9740_state *st = iio_priv(indio_dev);
-
-	guard(mutex)(&st->lock);
-
-	return iio_backend_data_stream_enable(st->back);
-}
-
-static int ad9740_buffer_predisable(struct iio_dev *indio_dev)
-{
-	struct ad9740_state *st = iio_priv(indio_dev);
-
-	guard(mutex)(&st->lock);
-
-	return iio_backend_data_stream_disable(st->back);
-}
-
 static ssize_t ad9740_ext_info_get_data_source(struct iio_dev *indio_dev,
 					       uintptr_t private,
 					       const struct iio_chan_spec *chan,
@@ -207,6 +189,24 @@ static const struct ad9740_chip_info ad9744_chip_info = {
 	.channels = ad9744_channels,
 	.num_channels = ARRAY_SIZE(ad9744_channels),
 };
+
+static int ad9740_buffer_postenable(struct iio_dev *indio_dev)
+{
+	struct ad9740_state *st = iio_priv(indio_dev);
+
+	guard(mutex)(&st->lock);
+
+	return iio_backend_data_stream_enable(st->back);
+}
+
+static int ad9740_buffer_predisable(struct iio_dev *indio_dev)
+{
+	struct ad9740_state *st = iio_priv(indio_dev);
+
+	guard(mutex)(&st->lock);
+
+	return iio_backend_data_stream_disable(st->back);
+}
 
 static const struct iio_buffer_setup_ops ad9740_buffer_setup_ops = {
 	.postenable = ad9740_buffer_postenable,
