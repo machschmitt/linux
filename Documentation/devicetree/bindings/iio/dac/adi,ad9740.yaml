@@ -40,12 +40,6 @@ properties:
   io-backends:
     maxItems: 1
 
-  adi,twos-complement:
-    description:
-      Configure the backend to feed the device with two's complement data
-      instead of the default offset binary (straight unsigned) encoding.
-    type: boolean
-
 required:
   - compatible
   - reg
