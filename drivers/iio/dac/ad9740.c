@@ -34,7 +34,6 @@ struct ad9740_chip_info {
 struct ad9740_state {
 	struct iio_backend *back;
 	const struct ad9740_chip_info *chip_info;
-	bool twos_complement;
 	struct mutex lock; /* Serializes data stream enable and disable. */
 };
 
@@ -218,15 +217,11 @@ static const struct iio_info ad9740_info = {
 static int ad9740_setup(struct ad9740_state *st)
 {
 	struct iio_backend_data_fmt fmt = {
-		.sign_extend = false,
+		.type = IIO_BACKEND_OFFSET_BINARY,
 		.enable = true,
 	};
 	int ret;
 
-	if (st->twos_complement)
-		fmt.type = IIO_BACKEND_TWOS_COMPLEMENT;
-	else
-		fmt.type = IIO_BACKEND_OFFSET_BINARY;
 
 	ret = iio_backend_data_format_set(st->back, 0, &fmt);
 	if (ret)
@@ -256,9 +251,6 @@ static int ad9740_probe(struct platform_device *pdev)
 	ret = devm_mutex_init(dev, &st->lock);
 	if (ret)
 		return ret;
-
-	st->twos_complement = device_property_read_bool(dev,
-							"adi,twos-complement");
 
 	st->back = devm_iio_backend_get(dev, NULL);
 	if (IS_ERR(st->back))
